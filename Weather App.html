@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #2193b0, #6dd5ed);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 20px 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 320px;
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 22px;
+      color: #333;
+    }
+    input {
+      width: 80%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #0077ff;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #005dc1;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 15px;
+      text-align: left;
+    }
+    .result p {
+      margin: 6px 0;
+    }
+    .error {
+      color: red;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Weather App</h1>
+    <input type="text" id="locationInput" placeholder="Enter city (e.g., London)">
+    <br>
+    <button onclick="getWeather()">Get Weather</button>
+    <div id="result" class="result"></div>
+    <div id="error" class="error"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const location = document.getElementById("locationInput").value.trim();
+      const resultDiv = document.getElementById("result");
+      const errorDiv = document.getElementById("error");
+      resultDiv.innerHTML = "";
+      errorDiv.textContent = "";
+
+      if (!location) {
+        errorDiv.textContent = "⚠ Please enter a city name!";
+        return;
+      }
+
+      const apiKey = "3e939cea85c94d94934143150253108";
+      const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=no`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("City not found!");
+        const data = await response.json();
+
+        const city = data.location.name;
+        const temp = data.current.temp_c;
+        const precip = data.current.precip_mm;   // Precipitation in mm
+        const humidity = data.current.humidity; // %
+        const wind = data.current.wind_kph;     // km/h
+        const uv = data.current.uv;             // UV index
+
+        resultDiv.innerHTML = `
+          <p><strong>City:</strong> ${city}</p>
+          <p><strong>🌡 Temperature:</strong> ${temp} °C</p>
+          <p><strong>☔ Precipitation:</strong> ${precip} mm</p>
+          <p><strong>💧 Humidity:</strong> ${humidity}%</p>
+          <p><strong>💨 Wind:</strong> ${wind} kph</p>
+          <p><strong>☀ UV Index:</strong> ${uv}</p>
+        `;
+      } catch (error) {
+        errorDiv.textContent = "❌ " + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
